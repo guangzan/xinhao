@@ -55,7 +55,7 @@ function persistStore<S extends object>(
 import { persistStore } from 'xinhao'
 import { cart } from './stores/cart'
 
-// 放在 store 定义之后、同一模块里；随 store 模块被导入而启动，不 await。
+// 放在 store 定义之后、同一模块里；随 store 模块被导入而启动。
 export const persistence = persistStore(cart, {
   key: 'shop/cart',
   paths: ['items', 'coupon'],
@@ -104,7 +104,7 @@ export const persistence = persistStore(cart, {
 
 ## 恢复与写入规则
 
-- `persistStore()` 是异步函数。恢复完成前页面先用默认值渲染，恢复完成后通过响应式绑定更新，通常不需要 `await`。应放在 store 定义所在的模块里、随 store 导入而启动，这样分包 store 会等到其分包加载时才启动。只有页面在恢复完成前就改写已持久化字段、或要避免默认值闪烁时，才需要 `await` 或改用同步存储适配器。
+- `persistStore()` 是异步函数。恢复完成前页面先用默认值渲染，恢复完成后通过响应式绑定更新。应放在 store 定义所在的模块里、随 store 导入而启动，这样分包 store 会等到其分包加载时才启动。页面若在恢复完成前就改写已持久化字段、或要避免默认值闪烁，则需等待恢复或改用同步存储适配器。
 - 恢复发生在建立订阅之前，恢复后的状态是写入基线。
 - 默认存储优先使用 `wx.getStorage` / `wx.setStorage`，可用时也使用 `wx.removeStorage`；否则回退到 `wx.*StorageSync`、`localStorage`，最后是内存。
 - `PersistStorage` 的 `get`、`set`、`remove` 可以同步返回，也可以返回 Promise。

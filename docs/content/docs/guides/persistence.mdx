@@ -9,7 +9,7 @@ description: 恢复时机、版本迁移与切后台 flush。
 
 跟着 store 走：在定义 store 的同一个模块里，紧跟 `defineStore()` 之后调用，或放在同目录的 `*.persist.ts` 由 store 文件导入。模块首次被导入时就会启动恢复，正好是这份 store 第一次可用的时候。
 
-这样天然适配分包。主包的 store 在主包加载时启动；分包的 store 在分包第一次被打开、其页面导入该 store 时才启动，不会把分包依赖提前拉进主包。多个 store 各在自己的模块里启动，互不影响，也不需要把所有 store 都塞进 `app.ts` 或 `App.onLaunch`。
+这样天然适配分包。主包的 store 在主包加载时启动；分包的 store 在分包第一次被打开、其页面导入该 store 时才启动，不会把分包依赖提前拉进主包。多个 store 各在自己的模块里启动，互不影响。
 
 ```ts
 // stores/settings.ts
@@ -24,7 +24,7 @@ export const settings = defineStore(() => {
   return { theme, fontSize, setTheme }
 })
 
-// store 定义之后启动；不 await，页面靠响应式更新。
+// store 定义之后启动恢复。
 export const persistence = persistStore(settings, {
   key: 'settings',
   paths: ['theme', 'fontSize'],
@@ -47,9 +47,9 @@ export const persistence = persistStore(settings, {
 })
 ```
 
-不需要 `await`。页面先用默认值（或空值）渲染，恢复写回 store 后 `selectState()` 的绑定自动 `setData` 更新。
+页面先用默认值（或空值）渲染，恢复写回 store 后 `selectState()` 的绑定自动 `setData` 更新。
 
-## 什么时候才需要 await
+## 需要等待恢复的情况
 
 多数页面不用管恢复时序，等到更新即可。只有两种情况需要处理：
 
