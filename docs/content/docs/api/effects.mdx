@@ -8,12 +8,6 @@ description: effect、batch、untracked 与 action。
 ## effect(fn)
 
 ```ts
-type EffectStop = () => void
-
-function effect(fn: () => void | (() => void)): EffectStop
-```
-
-```ts
 const stop = effect(() => {
   console.log(count.value)
   return () => {
@@ -35,25 +29,13 @@ stop()
 
 ## batch(fn)
 
-```ts
-function batch<T>(fn: () => T): T
-```
-
 合并 `fn` 内的多次写入。effect 在最外层 batch 结束时刷新一次。返回 `fn` 的返回值。
 
 ## untracked(fn)
 
-```ts
-function untracked<T>(fn: () => T): T
-```
-
 运行 `fn`，但不把其中的信号读取计入当前 effect。
 
 ## action(fn)
-
-```ts
-function action<F extends (...args: any[]) => any>(fn: F): F
-```
 
 返回包装后的函数：
 
@@ -66,4 +48,20 @@ const increment = action((step: number) => {
   count.value += step
   count.value += step
 })
+```
+
+---
+
+## 类型签名
+
+```ts
+type EffectStop = () => void
+
+function effect(fn: () => void | (() => void)): EffectStop
+
+function batch<T>(fn: () => T): T
+
+function untracked<T>(fn: () => T): T
+
+function action<F extends (...args: any[]) => any>(fn: F): F
 ```

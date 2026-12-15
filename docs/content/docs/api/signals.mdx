@@ -8,25 +8,6 @@ description: 创建可写信号与只读派生值。
 ## signal(initial?)
 
 ```ts
-interface ReadonlySignal<T> {
-  readonly value: T
-  peek(): T
-  subscribe(fn: (value: T) => void): () => void
-  valueOf(): T
-  toString(): string
-  toJSON(): T
-  readonly brand: string
-}
-
-interface Signal<T> extends ReadonlySignal<T> {
-  value: T
-}
-
-function signal<T>(): Signal<T | undefined>
-function signal<T>(initialValue: T): Signal<T>
-```
-
-```ts
 const count = signal(0)
 count.value            // 读
 count.value = 2        // 写
@@ -57,13 +38,34 @@ user.value.name = 'Grace'
 
 ## computed(getter)
 
-```ts
-function computed<T>(
-  getter: (previousValue?: T) => T,
-): Computed<T>
-```
-
 - 惰性、缓存、只读。赋值 `.value` 在类型层被拒绝。
 - getter 可选接收上一次的计算结果。
 - `Computed<T>` 也实现 `ReadonlySignal<T>`，可以调用 `.peek()` 和 `.subscribe()`。
 - 不要把 `computed()` 的返回值包进普通函数再返回。品牌会丢失，`defineStore` 会把它当成 action。
+
+---
+
+## 类型签名
+
+```ts
+interface ReadonlySignal<T> {
+  readonly value: T
+  peek(): T
+  subscribe(fn: (value: T) => void): () => void
+  valueOf(): T
+  toString(): string
+  toJSON(): T
+  readonly brand: string
+}
+
+interface Signal<T> extends ReadonlySignal<T> {
+  value: T
+}
+
+function signal<T>(): Signal<T | undefined>
+function signal<T>(initialValue: T): Signal<T>
+
+function computed<T>(
+  getter: (previousValue?: T) => T,
+): Computed<T>
+```

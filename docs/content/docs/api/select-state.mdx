@@ -6,10 +6,6 @@ description: 在 data 顶层声明响应式字段。
 `selectState()` 在 `data` 顶层声明一个响应式字段。注册时读取一次 `read()` 生成初始快照，绑定建立后只有值变化才发送 `setData`。
 
 ```ts
-function selectState<T>(read: () => T): T
-```
-
-```ts
 Page({
   data: {
     title: 'Counter',
@@ -34,3 +30,11 @@ Page({
 - Behavior 中声明的字段会与使用它的页面/组件声明合并；同一个 data 键不能重复选择。
 - 字段名不能为空字符串，不能是 `__proto__`、`constructor`、`prototype`，不能包含 `.`、`[`、`]`。
 - 组件中，`selectState()` 的字段名不能与 `properties` 重名。
+
+---
+
+## 类型签名
+
+```ts
+function selectState<T>(read: () => T): T
+```

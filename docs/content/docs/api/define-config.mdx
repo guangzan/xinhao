@@ -6,17 +6,6 @@ description: 包装全局 Page / Component，应用接入配置。
 `defineConfig()` 包装全局 `Page`、`Component` 和 `Behavior`，让它们消费 `selectState()` 创建的标记。在应用启动时调用一次。
 
 ```ts
-interface DefineConfigOptions {
-  patchPage?: boolean
-  patchComponent?: boolean
-  patchBehavior?: boolean
-  devMode?: boolean
-}
-
-function defineConfig(options?: DefineConfigOptions): void
-```
-
-```ts
 // app.ts
 import { defineConfig } from 'xinhao'
 
@@ -48,3 +37,18 @@ defineConfig()
 - 两个补丁都关闭时只应用 `devMode`，不要求全局构造器存在。
 - 未知选项、非布尔值直接抛错。
 - 如果 patched 构造器没有消费本轮的 `selectState()` 标记，微任务检查会报告错误。
+
+---
+
+## 类型签名
+
+```ts
+interface DefineConfigOptions {
+  patchPage?: boolean
+  patchComponent?: boolean
+  patchBehavior?: boolean
+  devMode?: boolean
+}
+
+function defineConfig(options?: DefineConfigOptions): void
+```

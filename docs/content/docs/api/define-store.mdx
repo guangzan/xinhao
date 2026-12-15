@@ -5,10 +5,6 @@ description: 用 setup 回调创建单例 store。
 
 在模块顶层调用 `defineStore()`，得到单例 store。传入的回调同步执行一次，返回值必须是普通对象。
 
-```ts
-function defineStore<T extends object>(create: () => T): Store<T>
-```
-
 ## 回调返回值
 
 | 回调返回值 | 成为 | 规则 |
@@ -45,3 +41,11 @@ export const counter = defineStore(() => {
 ```
 
 store 的成员、`$state` 的只读约束和重置状态见 [store](/concepts/store)。
+
+---
+
+## 类型签名
+
+```ts
+function defineStore<T extends object>(create: () => T): Store<T>
+```

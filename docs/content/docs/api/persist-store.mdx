@@ -6,52 +6,6 @@ description: 异步持久化、路径选择与版本迁移。
 `persistStore()` 把 store state 的选定部分保存到存储，并在启动时恢复。函数返回 Promise，解析为 `PersistHandle`。
 
 ```ts
-interface PersistStorage {
-  get(key: string): MaybePromise<string | null | undefined>
-  set(key: string, value: string): MaybePromise<void>
-  remove?(key: string): MaybePromise<void>
-}
-
-type PersistState<S> = S extends { $state: infer State } ? State : S
-
-type PersistPath<S extends object> =
-  | Extract<keyof PersistState<S>, string>
-  | `${Extract<keyof PersistState<S>, string>}.${string}`
-  | `${Extract<keyof PersistState<S>, string>}[${string}]`
-  | `${Extract<keyof PersistState<S>, string>}[${string}].${string}`
-
-interface PersistOptions<S extends object> {
-  key: string
-  storage?: PersistStorage
-  paths?: readonly PersistPath<S>[]
-  selector?: (state: DeepReadonly<PersistState<S>>) => unknown
-  apply?: (
-    state: DeepWritable<PersistState<S>>,
-    saved: unknown,
-  ) => MaybePromise<void>
-  debounce?: number
-  version?: number
-  migrate?: (
-    saved: unknown,
-    version: number | undefined,
-  ) => MaybePromise<unknown>
-  onError?: (error: unknown) => void
-}
-
-interface PersistHandle {
-  readonly restored: boolean
-  stop(): Promise<void>
-  flush(): Promise<void>
-  clear(): Promise<void>
-}
-
-function persistStore<S extends object>(
-  store: S,
-  options: PersistOptions<S>,
-): Promise<PersistHandle>
-```
-
-```ts
 import { persistStore } from 'xinhao'
 import { cart } from './stores/cart'
 
@@ -135,4 +89,54 @@ export const persistence = persistStore(cart, {
 wx.onAppHide(() => {
   void handle.flush()
 })
+```
+
+---
+
+## 类型签名
+
+```ts
+interface PersistStorage {
+  get(key: string): MaybePromise<string | null | undefined>
+  set(key: string, value: string): MaybePromise<void>
+  remove?(key: string): MaybePromise<void>
+}
+
+type PersistState<S> = S extends { $state: infer State } ? State : S
+
+type PersistPath<S extends object> =
+  | Extract<keyof PersistState<S>, string>
+  | `${Extract<keyof PersistState<S>, string>}.${string}`
+  | `${Extract<keyof PersistState<S>, string>}[${string}]`
+  | `${Extract<keyof PersistState<S>, string>}[${string}].${string}`
+
+interface PersistOptions<S extends object> {
+  key: string
+  storage?: PersistStorage
+  paths?: readonly PersistPath<S>[]
+  selector?: (state: DeepReadonly<PersistState<S>>) => unknown
+  apply?: (
+    state: DeepWritable<PersistState<S>>,
+    saved: unknown,
+  ) => MaybePromise<void>
+  debounce?: number
+  version?: number
+  migrate?: (
+    saved: unknown,
+    version: number | undefined,
+  ) => MaybePromise<unknown>
+  onError?: (error: unknown) => void
+}
+
+interface PersistHandle {
+  readonly restored: boolean
+  stop(): Promise<void>
+  flush(): Promise<void>
+  clear(): Promise<void>
+}
+
+function persistStore<S extends object>(
+  store: S,
+  options: PersistOptions<S>,
+): Promise<PersistHandle>
 ```
