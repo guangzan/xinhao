@@ -1,53 +1,65 @@
 ---
 title: 持久化实践
-description: 版本迁移、恢复顺序与切后台 flush。
+description: 恢复时机、版本迁移与切后台 flush。
 ---
 
-`persistStore()` 先恢复已保存数据，再建立订阅。恢复是异步的，可以在 `app.ts` 的异步启动流程中调用。完整选项与 handle 方法见 [`persistStore`](/api/persist-store)。
+`persistStore()` 先恢复已保存数据，再建立订阅。恢复是异步的，只保证在调用后的某个时刻把数据写回 store。完整选项与 handle 方法见 [`persistStore`](/api/persist-store)。
 
-## 版本迁移
+## 在哪里调用
+
+跟着 store 走：在定义 store 的同一个模块里，紧跟 `defineStore()` 之后调用，或放在同目录的 `*.persist.ts` 由 store 文件导入。模块首次被导入时就会启动恢复，正好是这份 store 第一次可用的时候。
+
+这样天然适配分包。主包的 store 在主包加载时启动；分包的 store 在分包第一次被打开、其页面导入该 store 时才启动，不会把分包依赖提前拉进主包。多个 store 各在自己的模块里启动，互不影响，也不需要把所有 store 都塞进 `app.ts` 或 `App.onLaunch`。
 
 ```ts
-import { persistStore, type PersistHandle } from 'xinhao'
-import { settings } from './stores/settings'
+// stores/settings.ts
+import { defineStore, persistStore, signal } from 'xinhao'
 
-export async function setupPersistence(): Promise<PersistHandle> {
-  return persistStore(settings, {
-    key: 'settings',
-    paths: ['theme', 'fontSize'],
-    version: 3,
-    migrate(saved, fromVersion) {
-      if (fromVersion !== undefined && fromVersion < 3) {
-        return {
-          ...(saved as object),
-          fontSize: (saved as { fontSize?: number }).fontSize ?? 14,
-        }
+export const settings = defineStore(() => {
+  const theme = signal('light')
+  const fontSize = signal(14)
+  function setTheme(next: string) {
+    theme.value = next
+  }
+  return { theme, fontSize, setTheme }
+})
+
+// store 定义之后启动；不 await，页面靠响应式更新。
+export const persistence = persistStore(settings, {
+  key: 'settings',
+  paths: ['theme', 'fontSize'],
+  version: 3,
+  migrate(saved, fromVersion) {
+    if (fromVersion !== undefined && fromVersion < 3) {
+      return {
+        ...(saved as object),
+        fontSize: (saved as { fontSize?: number }).fontSize ?? 14,
       }
-      return saved
-    },
-  })
-}
-```
-
-`migrate` 返回当前 state 结构。默认恢复只写回当前 state 中已有的键，因此已重命名的键必须通过 `migrate` 映射，否则会被忽略。`paths` 的根键会按 store state 做类型检查。
-
-需要在首屏使用恢复值时，在进入页面前 `await`。否则页面先用默认值渲染，恢复完成后再通过响应式更新。
-
-## 切后台主动 flush
-
-写入默认有 `debounce`，最后一次写入可能还停留在待写队列里。小程序切后台时主动 flush，避免进程被回收前丢数据。
-
-```ts
-import { setupPersistence } from './persistence'
-
-App({
-  async onLaunch() {
-    const handle = await setupPersistence()
-    wx.onAppHide(() => {
-      void handle.flush()
-    })
+    }
+    return saved
   },
+}).then((handle) => {
+  // 拿到 handle 只为切后台时 flush。
+  wx.onAppHide(() => {
+    void handle.flush()
+  })
+  return handle
 })
 ```
 
-`flush()` 立即写入最新快照并等待队列排空。`stop()` 先停止订阅，再写入最后一次值。
+不需要 `await`。页面先用默认值（或空值）渲染，恢复写回 store 后 `selectState()` 的绑定自动 `setData` 更新。
+
+## 什么时候才需要 await
+
+多数页面不用管恢复时序，等到更新即可。只有两种情况需要处理：
+
+- **页面在恢复完成前就改写已持久化的字段。** 恢复是"读取后整体写回"，这期间调用 action 产生的改动会被存储里的旧快照覆盖，而且不会写回。这种页面在交互前 `await persistence`。
+- **不能接受默认值先闪一下。** 改用同步存储适配器（`wx.getStorageSync` / `wx.setStorageSync`），让恢复在页面注册前完成；或用 `wx:if` 等 `persistence` 完成后再显示。
+
+## 版本迁移
+
+`migrate` 返回当前 state 结构，在恢复前调用。默认恢复只写回当前 state 中已有的键，因此已重命名的键必须通过 `migrate` 映射，否则会被忽略。`paths` 的根键会按 store state 做类型检查。
+
+## 切后台主动 flush
+
+写入默认有 `debounce`，最后一次写入可能还停留在待写队列里。小程序切后台时主动 flush，避免进程被回收前丢数据。上面的 `persistence.ts` 已在拿到 handle 后注册 `wx.onAppHide`。`flush()` 立即写入最新快照并等待队列排空；`stop()` 先停止订阅，再写入最后一次值。
