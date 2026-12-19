@@ -3,7 +3,6 @@
 @import 'fumadocs-ui/css/preset.css';
 
 :root {
-  --docs-shell: #f5f6f8;
   --color-fd-background: #fff;
   --color-fd-foreground: #202428;
   --color-fd-card: #fff;
@@ -25,7 +24,6 @@
 }
 
 .dark {
-  --docs-shell: #151618;
   --color-fd-background: #1b1c1f;
   --color-fd-foreground: #eceef0;
   --color-fd-card: #202125;
@@ -54,7 +52,7 @@ html > body[data-scroll-locked] {
 }
 
 body {
-  background: var(--docs-shell);
+  background: var(--color-fd-background);
 }
 
 /* Layout shell */
@@ -72,7 +70,7 @@ body {
 
 /* Sidebar */
 #nd-sidebar {
-  background: var(--docs-shell);
+  background: var(--color-fd-background);
   border: 0;
   font-size: 13px;
 }
@@ -282,10 +280,6 @@ body {
 }
 
 @media (max-width: 767px) {
-  body {
-    background: var(--color-fd-background);
-  }
-
   .docs-title-row h1 {
     flex-basis: 100%;
     font-size: 28px;
