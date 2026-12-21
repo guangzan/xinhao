@@ -14,14 +14,3 @@ pnpm add xinhao
 ```
 
 安装后在小程序开发者工具中执行 **工具 → 构建 npm**。
-
-## 运行环境
-
-<Callout type="warn" title="需要原生 Proxy">
-  微信基础库需要支持原生 `Proxy`，最低基础库版本为 2.30.0。XinHao 用它建立响应式代理，确认目标基础库支持后再接入。
-</Callout>
-
-- 产物为 ESM + CJS，入口是 `dist/index.mjs` 和 `dist/index.cjs`，目标 ES2018。最低基础库版本为 **2.30.0**。
-- 两种格式都内联 alien-signals，产物自包含，不依赖框架。
-- 产物已 minify，gzip 约 12 KiB。小程序「构建 npm」会把 `dist/index.cjs` 原样放进 `miniprogram_npm` 并上传，minify 直接减少主包体积。
-- 提供完整 `.d.ts`。TypeScript 项目使用 `miniprogram-api-typings` 获得 `Page` / `Component` 的类型推导。

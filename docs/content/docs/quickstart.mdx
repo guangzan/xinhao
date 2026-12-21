@@ -3,9 +3,11 @@ title: 快速开始
 description: 从 defineConfig 到 store、页面与组件，完成第一次接入。
 ---
 
-下面四步完成第一次接入。`defineConfig()` 必须在任何页面或组件注册之前调用，通常放在 `app.ts` 顶层。
+下面四步完成第一次接入。
 
 ## 1. 配置一次
+
+`defineConfig()` 必须在任何页面或组件注册之前调用，通常放在 `app.ts` 顶层。
 
 ```ts
 // app.ts
@@ -13,10 +15,6 @@ import { defineConfig } from 'xinhao'
 
 defineConfig()
 ```
-
-`defineConfig()` 包装全局 `Page` 和 `Component`，让它们消费 `selectState()` 创建的标记。请在任何页面或组件注册之前调用。
-
-开发期需要告警时传入 `devMode: true`。默认关闭。
 
 ## 2. 定义 store
 
@@ -61,7 +59,7 @@ export const counter = defineStore(() => {
 })
 ```
 
-传给 `defineStore()` 的回调同步执行一次。它返回的对象中，`signal()` 成为 state，`computed()` 成为只读 getter，普通函数成为 action。action 通过闭包访问状态，不绑定 `this`。
+传给 `defineStore()` 的回调同步执行一次。它返回的对象中，`signal()` 成为 state，`computed()` 成为只读 getter，普通函数成为 action。
 
 store 对外暴露的 state 是深层只读视图。页面、组件和其他 store 只能读取，修改一律通过 action。
 
@@ -118,6 +116,4 @@ Component({
 })
 ```
 
-页面把 action 放在 options 顶层。组件把 action 放在 `methods`，放在顶层会在注册时抛错。
-
-完整的约束清单见 [接入规则](/integration)，更多写法见「指引」。
+页面把 action 放在 options 顶层。组件把 action 放在 `methods`。

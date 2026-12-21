@@ -10,7 +10,7 @@ XinHao 是基于 [alien-signals](https://github.com/stackblitz/alien-signals) �
 - **细粒度响应式**：对象为每个属性建立信号，数组按版本跟踪。修改 `user.name` 不会触发只读取 `count` 的字段。
 - **最小 `setData`**：同一 tick 的写入合并为一次调用。对象按子路径发送，小范围数组变化按索引发送。
 - **显式字段订阅**：`data` 中的 `selectState()` 就是订阅清单。未声明的 store 字段不产生绑定开销。
-- **官方类型推导**：`selectState()` 返回 `T`，`this.data` 与 action 签名由 `miniprogram-api-typings` 自动推导，不需要 `store` 字段或 `declare namespace`。
+- **官方类型推导**：`selectState()` 返回 `T`，`this.data` 与 action 签名由 `miniprogram-api-typings` 自动推导。
 - **action 批处理**：一个 action 内的多次写入只通知一次。
 - **异步持久化**：支持整棵 state、路径选择或自定义选择器，带防抖、版本迁移和失败保护。
-- **自包含产物**：无框架依赖，ESM 与 CJS 都内联 alien-signals，可 tree-shake。
+- **可 tree-shake**：声明了 `sideEffects: false`，产物只打包实际用到的导出。
