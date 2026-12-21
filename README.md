@@ -86,7 +86,6 @@ Page({
     double: selectState(() => counter.double),
   },
   increment: counter.increment,
-  // WXML 事件会把 event 作为第一个参数，带参数的动作用页面方法包一层。
   onIncrement() {
     this.increment(1)
   },

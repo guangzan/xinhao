@@ -48,16 +48,6 @@ miniprogram/
 
 ## 注意
 
-WXML 事件处理函数总会收到 `event` 对象。带参数的动作不要直接 `bindtap="actionName"`，请用页面方法包一层：
-
-```js
-onIncrement() {
-  this.increment(1)
-}
-```
-
-示例中的计数器、待办都遵循此约定。
-
 `data` 中的 `selectState()` 字段是只读快照；修改状态请调用 action。
 
 `stores/user.js` 里演示了自定义 reset 的写法：在 setup 中缓存初始值，由 action 写回新对象。

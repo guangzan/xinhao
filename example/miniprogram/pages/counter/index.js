@@ -17,7 +17,6 @@ Page({
   onLoad() {
     console.log('[counter] onLoad, count =', this.data.count)
   },
-  // WXML 事件会传入 event 对象，带参数的动作请用页面方法包一层。
   onIncrement() {
     this.increment(1)
   },
